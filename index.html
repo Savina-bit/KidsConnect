@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KidsConnect - Интегратор детских кружков</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: #f0f2f5;
+      color: #333;
+    }
+
+    .header {
+      background-color: #8b2332;
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .main-container {
+      display: flex;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+      gap: 20px;
+    }
+
+    .left-panel {
+      flex: 1;
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 10px 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #8b2332;
+    }
+
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .activity-card {
+      display: flex;
+      gap: 15px;
+      padding: 15px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: white;
+    }
+
+    .activity-card:hover {
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      border-color: #8b2332;
+    }
+
+    .activity-card.active {
+      border-color: #8b2332;
+      background: #fff5f5;
+      box-shadow: 0 2px 6px rgba(139,35,50,0.15);
+    }
+
+    .activity-image {
+      width: 100px;
+      height: 100px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .activity-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .activity-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .activity-name {
+      font-weight: 600;
+      font-size: 15px;
+      color: #333;
+    }
+
+    .activity-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tag {
+      padding: 3px 8px;
+      background: #f0e6d2;
+      border-radius: 4px;
+      font-size: 11px;
+      color: #666;
+    }
+
+    .tag.sport {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .activity-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      background: #8b2332;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #6b1a26;
+    }
+
+    .right-panel {
+      width: 320px;
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      height: fit-content;
+      position: sticky;
+      top: 20px;
+    }
+
+    .filters-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .filter-section {
+      margin-bottom: 20px;
+      border-bottom: 1px solid #e0e0e0;
+      padding-bottom: 15px;
+    }
+
+    .filter-section:last-child {
+      border-bottom: none;
+    }
+
+    .filter-label {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    .filter-select {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      background: white;
+      cursor: pointer;
+    }
+
+    .filter-select:focus {
+      outline: none;
+      border-color: #8b2332;
+    }
+
+    .gender-options {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .gender-option {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #555;
+      cursor: pointer;
+    }
+
+    .gender-option input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #8b2332;
+      cursor: pointer;
+    }
+
+    .catalog-item {
+      margin-bottom: 8px;
+    }
+
+    .catalog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      cursor: pointer;
+      font-size: 14px;
+      color: #555;
+      transition: color 0.2s;
+    }
+
+    .catalog-header:hover {
+      color: #8b2332;
+    }
+
+    .catalog-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .catalog-arrow {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.2s;
+      color: #888;
+    }
+
+    .catalog-arrow.expanded {
+      transform: rotate(180deg);
+    }
+
+    .catalog-count {
+      color: #8b2332;
+      font-size: 13px;
+      margin-left: 4px;
+    }
+
+    .catalog-children {
+      padding-left: 24px;
+      margin-top: 5px;
+    }
+
+    .catalog-child {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      font-size: 13px;
+      color: #666;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .catalog-child:hover {
+      color: #8b2332;
+    }
+
+    .catalog-child.active {
+      color: #8b2332;
+      font-weight: 500;
+    }
+
+    .detail-header {
+      margin-bottom: 20px;
+    }
+
+    .detail-title {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #333;
+    }
+
+    .detail-badges {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .detail-badge {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .detail-badge.sport {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .detail-image {
+      width: 100%;
+      height: 250px;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .detail-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .detail-section {
+      margin-bottom: 25px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .detail-section:last-of-type {
+      border-bottom: none;
+    }
+
+    .section-title {
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 12px;
+      color: #333;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .info-label {
+      font-size: 12px;
+      color: #888;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+
+    .info-value {
+      font-size: 14px;
+      color: #333;
+      font-weight: 500;
+    }
+
+    .description-text {
+      font-size: 14px;
+      line-height: 1.7;
+      color: #555;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+    }
+
+    .empty-state p {
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .results-count {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 15px;
+    }
+
+    @media (max-width: 968px) {
+      .main-container {
+        flex-direction: column;
+      }
+      .right-panel {
+        width: 100%;
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        KidsConnect
+      </div>
+    </header>
+
+    <div class="main-container">
+      <div class="left-panel">
+        <div class="search-bar">
+          <input 
+            type="text" 
+            class="search-input" 
+            placeholder="Поиск кружков..."
+            v-model="searchQuery"
+          >
+        </div>
+
+        <div class="results-count">
+          Найдено: {{ filteredActivities.length }} кружков
+        </div>
+
+        <div class="activity-list">
+          <div 
+            v-for="activity in filteredActivities" 
+            :key="activity.id"
+            class="activity-card"
+            :class="{ active: selectedActivity && selectedActivity.id === activity.id }"
+            @click="selectActivity(activity)"
+          >
+            <div class="activity-image">
+              <img :src="activity.icon" :alt="activity.name">
+            </div>
+            
+            <div class="activity-info">
+              <div class="activity-name">{{ activity.name }}</div>
+              <div class="activity-meta">
+                <span class="meta-item">👤 {{ activity.age }}</span>
+                <span class="meta-item">📍 {{ activity.location }}</span>
+                <span class="meta-item">💰 {{ activity.price }}</span>
+              </div>
+              <div class="tags">
+                <span class="tag" :class="activity.category === 'Спортивный' ? 'sport' : ''" v-for="tag in activity.tags" :key="tag">{{ tag }}</span>
+              </div>
+            </div>
+
+            <div class="activity-actions">
+              <button class="btn btn-primary">Подробнее</button>
+            </div>
+          </div>
+
+          <div v-if="filteredActivities.length === 0" class="empty-state">
+            <p>Ничего не найдено. Попробуйте изменить фильтры.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <div class="filters-title">Фильтры</div>
+
+        <div class="filter-section">
+          <div class="filter-label">Возраст</div>
+          <select class="filter-select" v-model="selectedAge">
+            <option value="">Любой</option>
+            <option value="3-5">3-5 лет</option>
+            <option value="6-8">6-8 лет</option>
+            <option value="9-12">9-12 лет</option>
+            <option value="13-16">13-16 лет</option>
+          </select>
+        </div>
+
+        <div class="filter-section">
+          <div class="filter-label">Пол</div>
+          <div class="gender-options">
+            <label class="gender-option">
+              <input type="checkbox" v-model="selectedGender" value="male">
+              <span>Мужской</span>
+            </label>
+            <label class="gender-option">
+              <input type="checkbox" v-model="selectedGender" value="female">
+              <span>Женский</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <div class="filter-label">Каталог</div>
+          
+          <div v-for="category in catalogCategories" :key="category.name" class="catalog-item">
+            <div class="catalog-header" @click="toggleCategory(category.name)">
+              <div class="catalog-title">
+                <svg class="catalog-arrow" :class="{ expanded: expandedCategories.includes(category.name) }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+                <span>{{ category.name }}</span>
+                <span class="catalog-count" v-if="category.count">{{ category.count }}</span>
+              </div>
+            </div>
+            
+            <div class="catalog-children" v-if="expandedCategories.includes(category.name) && category.children">
+              <div 
+                v-for="child in category.children" 
+                :key="child.name"
+                class="catalog-child"
+                :class="{ active: selectedSubcategory === child.name }"
+                @click="selectSubcategory(child.name)"
+              >
+                <span>{{ child.name }}</span>
+                <span class="catalog-count">{{ child.count }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-panel" v-if="selectedActivity" style="margin-left: 20px;">
+        <div class="detail-header">
+          <h1 class="detail-title">{{ selectedActivity.name }}</h1>
+          <div class="detail-badges">
+            <span class="detail-badge sport" v-if="selectedActivity.category === 'Спортивный'">Спорт</span>
+            <span class="tag" v-for="tag in selectedActivity.tags" :key="tag">{{ tag }}</span>
+          </div>
+        </div>
+
+        <div class="detail-image">
+          <img :src="selectedActivity.icon" :alt="selectedActivity.name">
+        </div>
+
+        <div class="detail-section">
+          <div class="section-title">Информация</div>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Возраст</span>
+              <span class="info-value">{{ selectedActivity.age }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Расписание</span>
+              <span class="info-value">{{ selectedActivity.schedule }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Стоимость</span>
+              <span class="info-value">{{ selectedActivity.price }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Мест осталось</span>
+              <span class="info-value">{{ selectedActivity.spots }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <div class="section-title">Наставник занятия</div>
+          <div class="info-item">
+            <span class="info-label">Преподаватель</span>
+            <span class="info-value">{{ selectedActivity.teacher }}</span>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <div class="section-title">Описание</div>
+          <p class="description-text">{{ selectedActivity.description }}</p>
+        </div>
+
+        <div class="detail-section">
+          <div class="section-title">Содержание программы</div>
+          <p class="description-text">{{ selectedActivity.program }}</p>
+        </div>
+
+        <button class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 16px;">
+          Записаться на занятие
+        </button>
+      </div>
+
+      <div class="right-panel" v-else-if="!selectedActivity" style="margin-left: 20px;">
+        <div class="empty-state">
+          <p>Выберите кружок из списка слева, чтобы просмотреть подробную информацию</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { createApp, ref, computed } = Vue;
+
+    createApp({
+      setup() {
+        const searchQuery = ref('');
+        const selectedAge = ref('');
+        const selectedGender = ref(['male', 'female']);
+        const selectedSubcategory = ref('');
+        const expandedCategories = ref(['Силовой спорт', 'Единоборства']);
+        const selectedActivity = ref(null);
+
+        const catalogCategories = ref([
+          {
+            name: 'Силовой спорт',
+            count: 3,
+            children: [
+              { name: 'Тяжелая атлетика', count: 3 },
+              { name: 'Пауэрлифтинг', count: 1 }
+            ]
+          },
+          {
+            name: 'Единоборства',
+            count: 2,
+            children: [
+              { name: 'Вольная борьба', count: 1 },
+              { name: 'Дзюдо', count: 1 }
+            ]
+          },
+          { name: 'ДПИ и ремесла', count: 0 },
+          { name: 'Техническое конструирование', count: 0 },
+          { name: 'Словесность', count: 0 },
+          { name: 'Иностранные языки', count: 0 },
+          { name: 'Развитие интеллекта', count: 0 },
+          { name: 'Информационные технологии', count: 0 },
+          { name: 'История и Традиции', count: 0 },
+          { name: 'Педагогика', count: 0 },
+          { name: 'Музыка и звук', count: 0 },
+          { name: 'Пение', count: 0 },
+          { name: 'Хореография(танцы)', count: 0 },
+          { name: 'Зрелищные искусства', count: 0 },
+          { name: 'Мода и стиль', count: 0 },
+          { name: 'Познавательные развлечения', count: 0 },
+          { name: 'Туризм', count: 0 },
+          { name: 'Естественные науки', count: 0 },
+          { name: 'Люди и животные', count: 0 },
+          { name: 'Эстетические виды спорта', count: 0 },
+          { name: 'Технические виды спорта', count: 0 },
+          { name: 'Командно-игровой спорт', count: 0 },
+          { name: 'Индивидуально игровой спорт', count: 0 },
+          { name: 'Водные виды спорта', count: 0 },
+          { name: 'Лёгкая атлетика и гимнастика', count: 0 }
+        ]);
+
+        const activities = ref([
+          {
+            id: 1,
+            name: 'Тяжелая атлетика (в Юбилейном мкр.)',
+            category: 'Спортивный',
+            subcategory: 'Тяжелая атлетика',
+            icon: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400',
+            age: '10-18 лет',
+            ageRange: ['9-12', '13-16'],
+            location: 'г. Иркутск, Юбилейный мкр., стр. 49/1',
+            tags: ['Силовой спорт'],
+            teacher: 'Иванов Петр Сергеевич',
+            schedule: 'Пн, Ср, Пт 09:00-10:30, 12:00-13:30, 18:00-19:30',
+            price: 'Бесплатно',
+            spots: '5 мест',
+            description: 'Занятия тяжелой атлетикой для развития силы и выносливости. Обучение технике рывка и толчка.',
+            program: 'Общефизическая подготовка, изучение техники упражнений со штангой, развитие силовых качеств.'
+          },
+          {
+            id: 2,
+            name: 'Тяжелая атлетика (на ул. Боткина)',
+            category: 'Спортивный',
+            subcategory: 'Тяжелая атлетика',
+            icon: 'https://images.unsplash.com/photo-1581009146145-b5ef050c149a?w=400',
+            age: '10-18 лет',
+            ageRange: ['9-12', '13-16'],
+            location: 'г. Иркутск, Юбилейный мкр., стр. 49/1',
+            tags: ['Силовой спорт'],
+            teacher: 'Петров Анна Михайловна',
+            schedule: 'Пн, Ср, Пт 09:00-10:30, 12:00-13:30',
+            price: 'Первое бесплатно',
+            spots: '3 места',
+            description: 'Тренировки по тяжелой атлетике для подростков. Развитие силы, координации и дисциплины.',
+            program: 'Техника выполнения рывка и толчка, подсобные упражнения, участие в соревнованиях.'
+          },
+          {
+            id: 3,
+            name: 'Тяжелая атлетика (на ул. Норильской)',
+            category: 'Спортивный',
+            subcategory: 'Тяжелая атлетика',
+            icon: 'https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=400',
+            age: '10-18 лет',
+            ageRange: ['9-12', '13-16'],
+            location: 'г. Иркутск, Юбилейный мкр., стр. 49/1',
+            tags: ['Силовой спорт'],
+            teacher: 'Сидоров Алексей Владимирович',
+            schedule: 'Пн, Ср, Пт 09:00-10:30, 12:00-13:30, 18:00-19:30',
+            price: '3200 руб. в занятия',
+            spots: '7 мест',
+            description: 'Профессиональная подготовка по тяжелой атлетике. Индивидуальный подход к каждому спортсмену.',
+            program: 'Комплексная подготовка: техника, сила, скорость, гибкость. Подготовка к разрядам.'
+          },
+          {
+            id: 4,
+            name: 'Пауэрлифтинг',
+            category: 'Спортивный',
+            subcategory: 'Пауэрлифтинг',
+            icon: 'https://images.unsplash.com/photo-1583454110008-4188197c761b?w=400',
+            age: '10-18 лет',
+            ageRange: ['9-12', '13-16'],
+            location: 'г. Иркутск, Юбилейный мкр., стр. 49/1',
+            tags: ['Силовой спорт'],
+            teacher: 'Козлов Дмитрий Андреевич',
+            schedule: 'Пн, Ср, Пт 09:00-10:30, 12:00-13:30, 18:00-19:30',
+            price: 'Бесплатно',
+            spots: '10 мест',
+            description: 'Пауэрлифтинг - спорт сильных. Троеборье: присед, жим, тяга. Развитие максимальной силы.',
+            program: 'Техника выполнения соревновательных упражнений, развитие силовых показателей, участие в турнирах.'
+          },
+          {
+            id: 5,
+            name: 'Дзюдо',
+            category: 'Спортивный',
+            subcategory: 'Дзюдо',
+            icon: 'https://images.unsplash.com/photo-1555597408-26bc8e54f3b7?w=400',
+            age: '6-14 лет',
+            ageRange: ['6-8', '9-12', '13-16'],
+            location: 'зал «Самбо», ул. Борцов, 3',
+            tags: ['Единоборства'],
+            teacher: 'Такэда Хироши',
+            schedule: 'Вт, Чт 17:00-18:30',
+            price: 'Бесплатно',
+            spots: '7 мест',
+            description: 'Дзюдо — искусство мягкого пути. Развитие дисциплины, силы, гибкости и уверенности в себе.',
+            program: 'Стойки, захваты, броски, удержание, болевые приёмы, спарринги, аттестация на пояса.'
+          },
+          {
+            id: 6,
+            name: 'Вольная борьба',
+            category: 'Спортивный',
+            subcategory: 'Вольная борьба',
+            icon: 'https://images.unsplash.com/photo-1549488344-c702b758e3ab?w=400',
+            age: '8-16 лет',
+            ageRange: ['6-8', '9-12', '13-16'],
+            location: 'СК «Борец», ул. Спортивная, 10',
+            tags: ['Единоборства'],
+            teacher: 'Белов Сергей Николаевич',
+            schedule: 'Пн, Ср, Пт 16:00-17:30',
+            price: 'Бесплатно',
+            spots: '8 мест',
+            description: 'Вольная борьба для детей и подростков. Развитие силы, выносливости, координации и бойцовских качеств.',
+            program: 'Приемы борьбы в стойке и партере, тактика, физические упражнения, схватки.'
+          }
+        ]);
+
+        const filteredActivities = computed(() => {
+          return activities.value.filter(activity => {
+            const matchesSearch = activity.name.toLowerCase().includes(searchQuery.value.toLowerCase());
+            const matchesAge = !selectedAge.value || activity.ageRange.includes(selectedAge.value);
+            const matchesSubcategory = !selectedSubcategory.value || activity.subcategory === selectedSubcategory.value;
+            return matchesSearch && matchesAge && matchesSubcategory;
+          });
+        });
+
+        const toggleCategory = (categoryName) => {
+          const index = expandedCategories.value.indexOf(categoryName);
+          if (index > -1) {
+            expandedCategories.value.splice(index, 1);
+          } else {
+            expandedCategories.value.push(categoryName);
+          }
+        };
+
+        const selectSubcategory = (subcategoryName) => {
+          if (selectedSubcategory.value === subcategoryName) {
+            selectedSubcategory.value = '';
+          } else {
+            selectedSubcategory.value = subcategoryName;
+          }
+        };
+
+        const selectActivity = (activity) => {
+          selectedActivity.value = activity;
+        };
+
+        return {
+          searchQuery,
+          selectedAge,
+          selectedGender,
+          selectedSubcategory,
+          expandedCategories,
+          catalogCategories,
+          activities,
+          filteredActivities,
+          selectedActivity,
+          toggleCategory,
+          selectSubcategory,
+          selectActivity
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
